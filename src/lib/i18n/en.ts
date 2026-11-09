@@ -1747,8 +1747,10 @@ export const en = {
         { ph: true, text: "UPCAT, ACET and DCAT prep treated as first-class subjects" },
         { ph: false, text: "Notes that mix languages, English and Tagalog, English and anything else, stay exactly as you wrote them" },
       ],
-      setupTitle: "Your country, then three questions, and you are studying.",
+      setupTitle: "Your country, then a few quick questions, and you are studying.",
       yourCountry: "Your country",
+      yourLevel: "Your level",
+      levelHint: "High school, college, or reviewing for a board exam.",
       yourSchool: "Your school",
       schoolHint: "Type anything. Your school does not have to be on a list.",
       yourStrand: "Your strand",
@@ -1829,8 +1831,8 @@ export const en = {
     },
 
     finalCta: {
-      title: "Stop making flashcards. Start remembering.",
-      body: "Start with one note tonight. You will have a set of flashcards before you finish your coffee, and the first review lands tomorrow.",
+      title: "One note tonight.",
+      body: "Paste it in. You will have a set of flashcards before you finish your coffee, and the first review lands tomorrow.",
       action: "Create your free account",
       note: "Free forever for notes and flashcards · no card needed",
     },

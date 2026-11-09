@@ -151,6 +151,82 @@
   --sidebar-ring: oklch(0.575 0.126 42);
 }
 
+/**
+ * Full light-mode lock — every token :root defines, not just the
+ * palette-bearing subset `[data-palette="terracotta"]` overrides above.
+ *
+ * The landing page forces itself to light + terracotta regardless of a
+ * visitor's own theme (see page.tsx), by putting this class on a div nested
+ * under <html>. A visitor signed in with dark mode saved carries `.dark` on
+ * <html> itself; CSS custom properties inherit by computed value, so a
+ * nested override that only redeclares `--primary` and friends leaves every
+ * OTHER token — `--foreground`, `--card-foreground`, `--sidebar*` — still
+ * inherited from `.dark`. The result was exactly what it sounds like: near-
+ * white `.dark` text rendered on this forced-light cream background, barely
+ * visible except for the few tokens (primary, accent) that WERE overridden.
+ * Found via a real screenshot from a dark-mode visitor, not a theme toggle
+ * in devtools — devtools' toggle doesn't reproduce a SAVED preference
+ * carried in from elsewhere.
+ *
+ * This duplicates :root on purpose rather than trying to be clever about
+ * which subset matters: the next token someone adds to :root should not
+ * need a second edit here to avoid repeating this exact bug.
+ */
+.force-light {
+  --background: oklch(0.973 0.007 84);
+  --foreground: oklch(0.216 0.009 55);
+  --paper: oklch(0.973 0.007 84);
+  --ink: oklch(0.216 0.009 55);
+
+  --card: oklch(0.995 0.004 84);
+  --card-foreground: oklch(0.216 0.009 55);
+  --popover: oklch(0.995 0.004 84);
+  --popover-foreground: oklch(0.216 0.009 55);
+
+  --primary: oklch(0.56 0.154 37.4);
+  --primary-foreground: oklch(0.985 0.006 84);
+
+  --secondary: oklch(0.938 0.01 82);
+  --secondary-foreground: oklch(0.3 0.011 55);
+
+  --muted: oklch(0.938 0.01 82);
+  --muted-foreground: oklch(0.495 0.015 62);
+
+  --accent: oklch(0.925 0.023 62);
+  --accent-foreground: oklch(0.42 0.085 42);
+
+  --destructive: oklch(0.545 0.174 27);
+  --success: oklch(0.545 0.062 148);
+  --success-foreground: oklch(0.985 0.006 84);
+  --warning: oklch(0.705 0.128 68);
+  --warning-foreground: oklch(0.24 0.02 60);
+  --warning-text: oklch(0.505 0.105 62);
+
+  --border: oklch(0.892 0.011 78);
+  --input: oklch(0.892 0.011 78);
+  --ring: oklch(0.575 0.126 42);
+
+  --chart-1: oklch(0.575 0.126 42);
+  --chart-2: oklch(0.545 0.062 148);
+  --chart-3: oklch(0.705 0.128 68);
+  --chart-4: oklch(0.495 0.015 62);
+  --chart-5: oklch(0.392 0.048 42);
+
+  --seq-1: #ce9070;
+  --seq-2: #b36742;
+  --seq-3: #94461f;
+  --seq-4: #5f2c14;
+
+  --sidebar: oklch(0.955 0.009 84);
+  --sidebar-foreground: oklch(0.216 0.009 55);
+  --sidebar-primary: oklch(0.575 0.126 42);
+  --sidebar-primary-foreground: oklch(0.985 0.006 84);
+  --sidebar-accent: oklch(0.925 0.023 62);
+  --sidebar-accent-foreground: oklch(0.42 0.085 42);
+  --sidebar-border: oklch(0.892 0.011 78);
+  --sidebar-ring: oklch(0.575 0.126 42);
+}
+
 .dark {
   /* Lamplight, not black — warm dark for late-night sessions */
   --background: oklch(0.178 0.007 58); /* #14110F */
@@ -268,33 +344,13 @@
    error text unreadable.
 
    Terracotta is the default and lives in :root, which is enough for <html>
-   itself — an un-set `data-palette` naturally falls through to it. It is
-   NOT enough for a palette forced on a node nested under something that
-   already carries a different `data-palette` (the landing page locks itself
-   to terracotta regardless of the visitor's own saved choice; see
-   page.tsx) — CSS custom properties inherit by computed value, so a bare
-   `data-palette="terracotta"` with no matching selector here would do
-   nothing against an ancestor `[data-palette="indigo"]` the visitor's own
-   profile set. This block exists for that one case, kept identical to
-   :root's own values. */
-
-[data-palette="terracotta"] {
-  --primary: oklch(0.56 0.154 37.4);
-  --ring: oklch(0.575 0.126 42);
-  --accent: oklch(0.925 0.023 62);
-  --accent-foreground: oklch(0.42 0.085 42);
-  --chart-1: oklch(0.575 0.126 42);
-
-  --background: oklch(0.973 0.007 84);
-  --paper: oklch(0.973 0.007 84);
-  --card: oklch(0.995 0.004 84);
-  --popover: oklch(0.995 0.004 84);
-  --secondary: oklch(0.938 0.01 82);
-  --muted: oklch(0.938 0.01 82);
-  --muted-foreground: oklch(0.495 0.015 62);
-  --border: oklch(0.892 0.011 78);
-  --input: oklch(0.892 0.011 78);
-}
+   itself — an un-set `data-palette` naturally falls through to it. A
+   palette forced on a node nested under something that already carries a
+   DIFFERENT `data-palette` needs its own full override, same as any other
+   forced-light surface — see `.force-light` above, and its docstring for
+   why a partial one (this block, until it was replaced) is worse than
+   none: it fixes the colours everyone notices and leaves the ones nobody
+   checked against a dark-mode visitor's real saved preference. */
 
 [data-palette="indigo"] {
   --primary: oklch(0.545 0.168 275);
@@ -486,6 +542,23 @@ html[data-font-size="large"] {
   box-shadow:
     4px 4px 10px -2px color-mix(in oklch, var(--foreground) 14%, transparent),
     -4px -4px 10px -2px color-mix(in oklch, white 85%, transparent);
+}
+
+/* A raised surface that responds to the point, instead of sitting there —
+   lifts and deepens its own shadow on hover/focus, same two-colour recipe
+   just pushed further. Pairs with `.neu-raised-sm`; add this alongside it
+   rather than instead of it. */
+.neu-interactive {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.neu-interactive:hover,
+.neu-interactive:focus-visible {
+  transform: translateY(-2px);
+  box-shadow:
+    6px 6px 16px -3px color-mix(in oklch, var(--foreground) 18%, transparent),
+    -6px -6px 16px -3px color-mix(in oklch, white 90%, transparent);
 }
 
 .neu-pressed {

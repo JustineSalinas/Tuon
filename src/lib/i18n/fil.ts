@@ -1744,8 +1744,10 @@ export const fil: Messages = {
         { ph: true, text: "Itinuturing na pangunahing subject ang paghahanda sa UPCAT, ACET at DCAT" },
         { ph: false, text: "Nananatili kung paano mo isinulat ang mga notang naghahalo ng wika, Ingles at Tagalog, o kung ano pa man" },
       ],
-      setupTitle: "Ang bansa mo, tapos tatlong tanong, at nag-aaral ka na.",
+      setupTitle: "Ang bansa mo, tapos ilang maiikling tanong, at nag-aaral ka na.",
       yourCountry: "Ang bansa mo",
+      yourLevel: "Ang level mo",
+      levelHint: "High school, kolehiyo, o naghahanda para sa board exam.",
       yourSchool: "Ang eskwelahan mo",
       schoolHint:
         "I-type ang kahit ano. Hindi kailangang nasa listahan ang eskwelahan mo.",
@@ -1822,8 +1824,8 @@ export const fil: Messages = {
     },
 
     finalCta: {
-      title: "Tigilan na ang paggawa ng flashcard. Simulan ang pag-alala.",
-      body: "Magsimula sa isang nota ngayong gabi. Magkakaroon ka ng set ng flashcard bago mo maubos ang kape mo, at bukas darating ang unang review.",
+      title: "Isang nota ngayong gabi.",
+      body: "I-paste mo lang. Magkakaroon ka ng set ng flashcard bago mo maubos ang kape mo, at bukas darating ang unang review.",
       action: "Gumawa ng libreng account",
       note: "Habambuhay na libre ang mga nota at flashcard · walang kailangang card",
     },

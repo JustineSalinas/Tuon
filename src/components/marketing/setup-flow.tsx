@@ -3,7 +3,7 @@
 import { Check, Globe2 } from "lucide-react";
 
 import { useI18n } from "@/components/providers/i18n-provider";
-import { STRANDS } from "@/lib/curriculum";
+import { EDUCATION_LEVELS, STRANDS } from "@/lib/curriculum";
 import { cn } from "@/lib/utils";
 
 /**
@@ -40,7 +40,10 @@ function Stop({
   children: React.ReactNode;
 }) {
   return (
-    <li className="relative pl-10">
+    <li
+      tabIndex={0}
+      className="group focus-visible:ring-ring relative rounded-xl pl-10 outline-none focus-visible:ring-2"
+    >
       {/* The thread: a single rule running top to bottom behind every stop,
           with this stop's number sitting directly on it rather than beside
           it in its own box. One line, four names on it, not four cards. */}
@@ -50,13 +53,15 @@ function Stop({
       />
       <span
         aria-hidden="true"
-        className="bg-background text-muted-foreground border-border font-display absolute top-0 left-0 grid size-[27px] place-items-center rounded-full border text-[12px] font-semibold"
+        className="bg-background text-muted-foreground border-border group-hover:border-primary group-hover:text-primary group-focus-visible:border-primary group-focus-visible:text-primary font-display absolute top-0 left-0 grid size-[27px] place-items-center rounded-full border text-[12px] font-semibold transition-colors"
       >
         {index}
       </span>
 
-      <p className="text-sm font-medium">{label}</p>
-      <div className="mt-2.5">{children}</div>
+      <p className="group-hover:text-primary text-sm font-medium transition-colors">
+        {label}
+      </p>
+      <div className="neu-interactive mt-2.5 rounded-xl">{children}</div>
       <p className="text-muted-foreground mt-2.5 text-xs leading-relaxed">{hint}</p>
     </li>
   );
@@ -73,7 +78,7 @@ export function SetupFlow() {
         <div className="shrink-0 lg:w-[15%]">
           {/* 0 — country, resolved rather than mid-choice: the three
               questions after it only make sense once this one is answered. */}
-          <li className="relative list-none pl-10">
+          <li tabIndex={0} className="focus-visible:ring-ring relative list-none rounded-xl pl-10 outline-none focus-visible:ring-2">
             <span
               aria-hidden="true"
               className="border-border absolute top-1 left-[13px] h-full border-l lg:hidden"
@@ -85,7 +90,7 @@ export function SetupFlow() {
               <Check className="size-3.5" strokeWidth={3} />
             </span>
             <p className="text-sm font-medium">{t.marketing.local.yourCountry}</p>
-            <div className="border-primary/30 bg-primary/5 text-foreground mt-2.5 flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[15px]">
+            <div className="neu-interactive border-primary/30 bg-primary/5 text-foreground mt-2.5 flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[15px]">
               <Globe2 className="text-primary size-4 shrink-0" />
               Philippines
             </div>
@@ -93,9 +98,31 @@ export function SetupFlow() {
         </div>
 
         <div className="flex-1">
-          <ol className="flex flex-col gap-8 sm:flex-row sm:gap-6">
-            {/* 1 — school */}
-            <Stop index={1} label={t.marketing.local.yourSchool} hint={t.marketing.local.schoolHint}>
+          <ol className="flex flex-col gap-8 sm:grid sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+            {/* 1 — level, the real next step onboarding actually asks —
+                earlier drafts of this demo skipped straight to school and
+                quietly promised "three questions" for a flow that is
+                really country, level, school, then strand/subjects. */}
+            <Stop index={1} label={t.marketing.local.yourLevel} hint={t.marketing.local.levelHint}>
+              <div className="grid grid-cols-2 gap-1.5">
+                {EDUCATION_LEVELS.map((level, index) => (
+                  <div
+                    key={level.value}
+                    className={cn(
+                      "grid min-h-10 place-items-center rounded-lg px-2 py-1 text-center text-[12.5px] leading-tight text-balance",
+                      index === 0
+                        ? "bg-primary text-primary-foreground font-medium"
+                        : "border-border border",
+                    )}
+                  >
+                    {level.label}
+                  </div>
+                ))}
+              </div>
+            </Stop>
+
+            {/* 2 — school */}
+            <Stop index={2} label={t.marketing.local.yourSchool} hint={t.marketing.local.schoolHint}>
               {/* Mid-type, with the caret, so the free-text point lands visually. */}
               <div className="border-primary bg-background flex h-11 items-center rounded-xl border px-3.5 text-[15px]">
                 Batangas State
@@ -108,8 +135,8 @@ export function SetupFlow() {
               </div>
             </Stop>
 
-            {/* 2 — strand */}
-            <Stop index={2} label={t.marketing.local.yourStrand} hint={t.marketing.local.strandHint}>
+            {/* 3 — strand */}
+            <Stop index={3} label={t.marketing.local.yourStrand} hint={t.marketing.local.strandHint}>
               <div className="grid grid-cols-2 gap-1.5">
                 {/* min-h rather than a fixed h, with padding and centred
                     text: "TVL — Home Economics" is the one label that wraps
@@ -133,8 +160,8 @@ export function SetupFlow() {
               </div>
             </Stop>
 
-            {/* 3 — subjects */}
-            <Stop index={3} label={t.marketing.local.yourSubjects} hint={t.marketing.local.subjectsHint}>
+            {/* 4 — subjects */}
+            <Stop index={4} label={t.marketing.local.yourSubjects} hint={t.marketing.local.subjectsHint}>
               <div className="flex flex-wrap gap-1.5">
                 {SAMPLE_SUBJECTS.map((subject) => (
                   <span

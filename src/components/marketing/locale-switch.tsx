@@ -1,14 +1,27 @@
 "use client";
 
-import { Check, Languages } from "lucide-react";
+import { Languages } from "lucide-react";
 
 import { useI18n } from "@/components/providers/i18n-provider";
 import { isReady, offeredLocales } from "@/lib/i18n/locales";
 import { setStoredLocale } from "@/lib/i18n/locale-store";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 /**
  * Language, in the footer.
+ *
+ * A dropdown defaulting to the visitor's current language (English unless
+ * they have already chosen otherwise), rather than every offered language
+ * shown as its own button — the toggle-pill version stopped scaling the
+ * moment a third language joined the two it was built for, and a footer is
+ * not the place for a growing row of buttons.
  *
  * Writes straight to the mirror rather than going through the profile,
  * because the visitor reading this has no account yet — that is the whole
@@ -27,6 +40,7 @@ import { cn } from "@/lib/utils";
  */
 export function LocaleSwitch({ className }: { className?: string }) {
   const { t, locale } = useI18n();
+  const options = offeredLocales();
 
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
@@ -35,42 +49,35 @@ export function LocaleSwitch({ className }: { className?: string }) {
         {t.marketing.footer.language}
       </span>
 
-      <div
-        role="group"
-        aria-labelledby="locale-switch-label"
-        className="border-border flex items-center gap-0.5 rounded-full border p-0.5"
+      <Select
+        value={locale}
+        onValueChange={(next) => next && setStoredLocale(next as (typeof options)[number]["id"])}
       >
-        {offeredLocales().map((option) => {
-          const active = option.id === locale;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setStoredLocale(option.id)}
-              aria-pressed={active}
-              className={cn(
-                "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition-colors",
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {active ? <Check className="size-3" aria-hidden="true" /> : null}
-              {option.label}
-              {isReady(option.id) ? null : (
-                <span
-                  className={cn(
-                    "rounded-sm px-1 py-px text-[10px] tracking-wide uppercase",
-                    active ? "bg-primary-foreground/20" : "bg-secondary",
-                  )}
-                >
-                  {t.marketing.footer.draft}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+        <SelectTrigger
+          aria-labelledby="locale-switch-label"
+          className="h-8 w-auto gap-1.5 rounded-full border-none px-3 text-xs"
+        >
+          <SelectValue>
+            {(value: string | null) =>
+              options.find((o) => o.id === value)?.label ?? value ?? ""
+            }
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.id} value={option.id}>
+              <span className="flex items-center gap-2">
+                {option.label}
+                {isReady(option.id) ? null : (
+                  <span className="bg-secondary text-muted-foreground rounded-sm px-1 py-px text-[10px] tracking-wide uppercase">
+                    {t.marketing.footer.draft}
+                  </span>
+                )}
+              </span>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }

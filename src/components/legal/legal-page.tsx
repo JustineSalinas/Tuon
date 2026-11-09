@@ -17,7 +17,13 @@ export function LegalPage({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    // Locked to light + terracotta, same as the landing and auth pages —
+    // a legal document a signed-out visitor reaches from the footer or the
+    // signup form should not render in whatever palette or dark mode
+    // happens to be sitting on <html> from an unrelated earlier visit.
+    // `.force-light` redeclares every token :root defines; see its
+    // docstring in globals.css.
+    <div className="force-light bg-background text-foreground flex min-h-dvh flex-col">
       <header className="flex items-center justify-between border-b px-4 py-3.5 md:px-8">
         <Link href="/">
           <Wordmark />

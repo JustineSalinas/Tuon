@@ -82,15 +82,21 @@ export default function LandingPage() {
           visitor's own palette or light/dark preference — those are
           per-student app settings, read from localStorage or their profile,
           and have no business leaking into the one page a signed-out
-          visitor sees before they have either. `data-palette` scopes every
-          token this page reads to this subtree, the same attribute
-          PaletteProvider would otherwise put on <html>; no `dark` class
-          means it always renders the light values regardless of the
-          visitor's OS theme, which is what the soft-UI hero below is built
-          against. */}
+          visitor sees before they have either.
+
+          `.force-light` redeclares EVERY token :root defines, not just the
+          handful this page's own styles reach for. An earlier version of
+          this used `data-palette="terracotta"` instead, which only
+          overrides the palette-bearing subset (primary, accent, ring…) —
+          exactly enough to pass a casual look, and not enough for a
+          visitor whose account has dark mode saved: `.dark` on <html>
+          still won for every OTHER token (--foreground, --sidebar*…), so
+          their own near-white text rendered on this page's cream
+          background, nearly invisible except for the handful of colours
+          that WERE overridden. See `.force-light`'s own comment in
+          globals.css. */}
       <div
-        className="bg-background text-foreground flex min-h-dvh flex-col"
-        data-palette="terracotta"
+        className="force-light bg-background text-foreground flex min-h-dvh flex-col"
       >
         {/* Static, self-authored JSON — the same trusted-content pattern
             layout.tsx already uses for its own pre-paint scripts. next/script
@@ -401,8 +407,17 @@ function PointGroup({
         {items.map((item, i) => {
           const Icon = POINT_ICONS[(iconOffset + i) % POINT_ICONS.length];
           return (
-            <li key={item} className="neu-raised-sm flex gap-3 rounded-xl p-3.5">
-              <Icon className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <li
+              key={item}
+              tabIndex={0}
+              className="neu-raised-sm neu-interactive group flex gap-3 rounded-xl p-3.5 outline-none"
+            >
+              <span className="bg-accent group-hover:bg-primary grid size-7 shrink-0 place-items-center rounded-full transition-colors">
+                <Icon
+                  className="text-primary group-hover:text-primary-foreground size-4 transition-colors"
+                  aria-hidden="true"
+                />
+              </span>
               <span className="text-sm leading-relaxed">{item}</span>
             </li>
           );
@@ -669,22 +684,14 @@ function FinalCta() {
     // brand's own colour system describes itself (globals.css), and the
     // close is the one moment that earns being the dark side of that pair
     // rather than another pale section like everything above it.
-    <section className="bg-foreground text-background relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(55% 60% at 80% 20%, color-mix(in oklch, var(--primary) 35%, transparent), transparent 70%)",
-        }}
-      />
-      <div className="relative mx-auto max-w-6xl px-4 py-24 text-center md:px-8 md:py-32">
+    <section className="bg-foreground text-background">
+      <div className="mx-auto max-w-6xl px-4 py-24 text-center md:px-8 md:py-32">
         <Reveal>
           {/* No mark here. The Ask section directly above already shows Tala,
               and a second owl one screen later reads as a stutter — the closing
               line is stronger arriving on its own than under a logo the reader
               has already seen twice on the way down. */}
-          <h2 className="font-display mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
+          <h2 className="font-display mx-auto max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
             {t.marketing.finalCta.title}
           </h2>
           <p

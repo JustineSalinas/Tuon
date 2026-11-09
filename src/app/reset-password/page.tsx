@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
+    // Locked to light + terracotta, same as login/signup — see
+    // login/page.tsx for why, and `.force-light`'s docstring in globals.css.
+    <main className="force-light bg-background text-foreground grid min-h-dvh lg:grid-cols-2">
       <div className="flex items-center justify-center px-6 py-12">
         <ResetPasswordForm />
       </div>
