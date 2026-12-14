@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { MAX_REPORT_BYTES, readClientError } from "@/lib/observability/client-error";
 import { log } from "@/lib/observability/log";
 
 /**
@@ -10,29 +11,26 @@ import { log } from "@/lib/observability/log";
  *
  * Unauthenticated on purpose: an error boundary often fires precisely when
  * auth is broken. That makes it abusable as a log-spam target, so the payload
- * is strictly bounded and nothing here touches the database.
+ * is capped before it is parsed and nothing here touches the database.
  */
 export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as {
-      message?: unknown;
-      digest?: unknown;
-      route?: unknown;
-    };
-
-    const clip = (value: unknown, max: number) =>
-      typeof value === "string" ? value.slice(0, max) : undefined;
-
-    log.error({
-      scope: "client",
-      event: "unhandled_error",
-      message: clip(body.message, 500),
-      digest: clip(body.digest, 100),
-      route: clip(body.route, 200),
-      userAgent: request.headers.get("user-agent")?.slice(0, 200),
-    });
-  } catch {
-    // A malformed report is not worth an error of its own.
+  // Refuse on the declared size first, so a huge body is never read at all;
+  // readClientError then enforces the same cap on what actually arrived.
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (!(declared > MAX_REPORT_BYTES)) {
+    try {
+      const report = readClientError(await request.text());
+      if (report) {
+        log.error({
+          scope: "client",
+          event: "unhandled_error",
+          ...report,
+          userAgent: request.headers.get("user-agent")?.slice(0, 200),
+        });
+      }
+    } catch {
+      // A body that cannot be read is not worth an error of its own.
+    }
   }
 
   // Always 204: the client must not retry or surface a failure here.
