@@ -33,3 +33,4 @@ import "./anki.test.mjs";
 import "./education-levels.test.mjs";
 import "./free-time.test.mjs";
 import "./schools.test.mjs";
+import "./countries.test.mjs";
