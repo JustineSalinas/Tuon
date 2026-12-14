@@ -28,6 +28,7 @@ import "./i18n.test.mjs";
 import "./companion.test.mjs";
 import "./rate-limit.test.mjs";
 import "./memory.test.mjs";
+import "./webhooks.test.mjs";
 import "./anki.test.mjs";
 import "./education-levels.test.mjs";
 import "./free-time.test.mjs";
