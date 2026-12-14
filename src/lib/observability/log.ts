@@ -25,10 +25,13 @@ export interface LogContext {
 }
 
 function emit(level: Level, context: LogContext, error?: unknown) {
+  // Context first, envelope last: LogContext has an index signature, so a
+  // caller's own `level` or `ts` field would otherwise overwrite the real one
+  // and send an error line to alerting labelled "info".
   const payload: Record<string, unknown> = {
+    ...context,
     level,
     ts: new Date().toISOString(),
-    ...context,
   };
 
   if (error instanceof Error) {
