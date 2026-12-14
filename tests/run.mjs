@@ -37,3 +37,4 @@ import "./countries.test.mjs";
 import "./palettes.test.mjs";
 import "./site-url.test.mjs";
 import "./log.test.mjs";
+import "./client-error.test.mjs";
