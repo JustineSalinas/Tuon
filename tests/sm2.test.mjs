@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import {
-  DEFAULT_EASE_FACTOR,
   MIN_EASE_FACTOR,
   initialSrsState,
   scheduleNextReview,

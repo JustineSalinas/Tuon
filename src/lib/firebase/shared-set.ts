@@ -76,7 +76,8 @@ function isSafeId(value: string): boolean {
  * show it.
  */
 export function toPlainSharedSet(data: SharedSetData) {
-  const { createdAt: _createdAt, ...studySet } = data.studySet;
+  const studySet: Partial<StudySet> = { ...data.studySet };
+  delete studySet.createdAt;
   return {
     studySet: studySet as Omit<StudySet, "createdAt">,
     flashcards: data.flashcards,

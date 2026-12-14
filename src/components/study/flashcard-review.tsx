@@ -181,11 +181,11 @@ export function FlashcardReview({ studySetId }: { studySetId?: string }) {
   const typing =
     typedRecall && !skipTyping && currentCard !== null && isTypeable(currentCard.back);
 
-  function flipCard() {
+  const flipCard = useCallback(() => {
     playTapSound(soundsEnabled);
     triggerHaptic(hapticsEnabled);
     setFlipped(true);
-  }
+  }, [soundsEnabled, hapticsEnabled]);
 
   /** Grades what was typed and reveals the answer. */
   const submitTyped = useCallback(() => {
@@ -320,7 +320,7 @@ export function FlashcardReview({ studySetId }: { studySetId?: string }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [currentCard, flipped, handleRate, typing, submitTyped, soundsEnabled, hapticsEnabled]);
+  }, [currentCard, flipped, handleRate, typing, submitTyped, flipCard]);
 
   function startCram() {
     setCramming(true);
