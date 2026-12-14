@@ -36,3 +36,4 @@ import "./schools.test.mjs";
 import "./countries.test.mjs";
 import "./palettes.test.mjs";
 import "./site-url.test.mjs";
+import "./log.test.mjs";
