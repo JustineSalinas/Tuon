@@ -7,8 +7,17 @@ import {
   persistentMultipleTabManager,
 } from "firebase/firestore";
 
+/**
+ * getAuth() throws synchronously on a missing apiKey, and this module runs at
+ * import time, so one unset variable used to kill the prerender of every page
+ * (including /_not-found) instead of degrading one feature. A deployment with
+ * no Firebase variables now still builds; sign-in fails with Firebase's own
+ * "invalid API key" error, and /api/health names the missing variable.
+ */
+const MISSING_API_KEY = "missing-NEXT_PUBLIC_FIREBASE_API_KEY";
+
 const firebaseConfig: FirebaseOptions = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || MISSING_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
@@ -63,11 +72,7 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
  * CI are unaffected. Enable it in the Firebase console (App Check ->
  * reCAPTCHA Enterprise), then set the key in the environment.
  */
-type AppCheckInstance = Awaited<
-  ReturnType<typeof import("firebase/app-check").getToken>
-> extends infer _T
-  ? import("firebase/app-check").AppCheck
-  : never;
+type AppCheckInstance = import("firebase/app-check").AppCheck;
 
 let appCheck: AppCheckInstance | null = null;
 
