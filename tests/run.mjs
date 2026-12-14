@@ -35,3 +35,4 @@ import "./free-time.test.mjs";
 import "./schools.test.mjs";
 import "./countries.test.mjs";
 import "./palettes.test.mjs";
+import "./site-url.test.mjs";
